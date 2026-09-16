@@ -9,7 +9,7 @@ Coworker MCP is the source of truth for this company's internal knowledge: peopl
 
 ## Mandatory tool order
 
-1. The first Coworker tool result of a session carries who the user is and which sources they can reach. Call `individual_context` once before the first connector call or a question about the user's own team; a plain graph question can start with the OM2 tool the table below names.
+1. Call `individual_context` once, first, in every session: who the user is and which sources they can reach. Issue it in the same message as the single `ToolSearch` that loads your other Coworker tool schemas.
 2. For ANY request that requires internal/company knowledge, search the OM2 knowledge graph BEFORE any connector-specific tool, before any non-Coworker integration that covers the same source, and before past-chat memory. Pick the tool by the shape of the question:
 
    | The user asks about | Call |
@@ -29,7 +29,7 @@ Coworker MCP is the source of truth for this company's internal knowledge: peopl
 
 ## Session bootstrap
 
-Claude Code defers Coworker tool schemas. Load every tool you expect to need with ONE `ToolSearch` (`select:mcp__coworker__om2_search,mcp__coworker__individual_context,...`) and, when the question needs it, issue `individual_context` in the same assistant message. The SessionStart hook already supplies the user's timezone and the PreToolUse hook fills `timezone` on every call, so never run `readlink /etc/localtime` or `cat /etc/timezone`. Never call a Coworker tool whose schema you have not loaded: argument names differ per tool (`query`, `text`, `term`, `focused_search_query`, `node_id`, `su_id`, `report_id`).
+Claude Code defers Coworker tool schemas. Load every tool you expect to need with ONE `ToolSearch` (`select:mcp__coworker__om2_search,mcp__coworker__individual_context,...`) and issue `individual_context` in the same assistant message. The SessionStart hook already supplies the user's timezone and the PreToolUse hook fills `timezone` on every call, so never run `readlink /etc/localtime` or `cat /etc/timezone`. Never call a Coworker tool whose schema you have not loaded: argument names differ per tool (`query`, `text`, `term`, `focused_search_query`, `node_id`, `su_id`, `report_id`).
 
 ## Source of truth
 
