@@ -15,6 +15,8 @@ The full usage guide — tool selection, the search→deep-dive workflow, result
 
 ## Quick tool map
 
+Load a tool's schema with `ToolSearch` before its first call; the primary argument is `query` for the search tools, `text` for `om2_entity_brief`, `term` for `om2_enumerate`, `focused_search_query` for `om2_atomic_data`, and an id (`node_id` / `su_id` / `report_id`) taken from a prior result for the ID tools. Names and emails are not ids.
+
 Take a name or plain-language query:
 
 `om2_search` — default entry for open questions. Ranked top-K, not exhaustive.

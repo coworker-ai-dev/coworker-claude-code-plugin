@@ -10,6 +10,7 @@ Use the Coworker MCP `individual_context` tool to load the user's identity and d
 ## Procedure
 
 1. Call `individual_context` once, before the first connector tool call or when a question depends on the user's own role or team. The first Coworker tool result of a session already carries the user's identity and connected sources, so a plain graph question does not need this first.
+   Issue it in the same assistant message as the `ToolSearch` that loads your Coworker tool schemas, so bootstrap costs one turn. The timezone is supplied by the SessionStart hook and filled in by the PreToolUse hook; do not detect it with a shell command.
 2. Read `data_source_context` to see which connectors are accessible, blocked, or unavailable. Treat this as the baseline for what "relevant" can even mean in this session — you can't rule company context out if you don't know what's connected.
 3. Only call connector tools for sources the user can reach. If a needed source is unavailable, tell the user and suggest connecting it in Coworker rather than failing silently.
 4. Note any `custom_mcp_context` — the user may have additional connected MCP servers available as tools.

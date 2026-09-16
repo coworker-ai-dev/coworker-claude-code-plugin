@@ -25,7 +25,11 @@ Coworker MCP is the source of truth for this company's internal knowledge: peopl
 
 3. Never call a connector-specific tool until the relevant OM2 lookup has been attempted. The graph spans every source at once; a single connector cannot.
 4. When a person is named, resolve them with `om2_identify_people` before acting on the name.
-5. Answer from the graph when it has what you need; go to a connector only for the last few hours it has not indexed, a raw document the user asked to read, or an exact aggregate the source computes (JQL, SQL, CRM reports), and name the source. An empty or thin graph result means change the tool or narrow the time window, not the source. The graph is faster and cheaper than a connector call, so the fewer connector calls per answer the better.
+5. Answer from the graph when it has what you need; go to a connector only for the last few hours it has not indexed, a raw document the user asked to read, or an exact aggregate the source computes (JQL, SQL, CRM reports), and name the source. An empty or thin graph result means change the tool or narrow the time window, not the source. One exception: for latest / most recent / today / this week questions where the graph returns nothing, or nothing inside the window asked for, run ONE connector search before answering "not found" or presenting an older item as current, and say which source you checked. The graph is faster and cheaper than a connector call, so the fewer connector calls per answer the better.
+
+## Session bootstrap
+
+Claude Code defers Coworker tool schemas. Load every tool you expect to need with ONE `ToolSearch` (`select:mcp__coworker__om2_search,mcp__coworker__individual_context,...`) and, when the question needs it, issue `individual_context` in the same assistant message. The SessionStart hook already supplies the user's timezone and the PreToolUse hook fills `timezone` on every call, so never run `readlink /etc/localtime` or `cat /etc/timezone`. Never call a Coworker tool whose schema you have not loaded: argument names differ per tool (`query`, `text`, `term`, `focused_search_query`, `node_id`, `su_id`, `report_id`).
 
 ## Source of truth
 
