@@ -42,9 +42,9 @@ One upload covers everyone on web and desktop.
 
    When a request depends on internal/company knowledge, use the Coworker tools instead
    of answering from general knowledge:
-   - Call individual_context once early to learn who the user is and what data they can access.
-   - Search the knowledge graph first (om2_search and the other om2_* tools, when available) before connector-specific search.
-   - Use om2_identify_people when people are named.
+   - Use the knowledge graph tools first (om2_table, om2_lookup, om2_search_v2, om2_history, om2_read) before connector-specific search.
+   - Use om2_lookup when people are named.
+   - Call individual_context only when the answer needs the user's own profile, team or access, or before the first connector call.
    Cite the source behind internal claims. If Coworker returns nothing relevant, say so
    rather than guessing.
    ```

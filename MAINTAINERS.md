@@ -63,9 +63,13 @@ channels. Because the surfaces differ, the channels deliberately overlap:
    descriptions at 2 KB each behind tool search.
 4. **`SessionStart` hook**: Claude Code only (`hooks/session-context.json`); a short
    pointer at session start: Coworker is the source of truth, follow the server
-   instructions, how to detect the `timezone` argument. It deliberately does not repeat
-   the routing map; the MCP server instructions carry the one canonical copy, and the
-   skill bodies carry it for surfaces that drop server instructions.
+   instructions, and call `individual_context` only when the answer needs the user's own
+   profile, team or access. It is paid on every question, so keep it short. It
+   deliberately does not repeat the routing map; the MCP server instructions carry the
+   one canonical copy, and the skill descriptions and bodies carry it for surfaces that
+   drop server instructions. The tool names follow the V2 set the default `/mcp` serves
+   (`om2_table`, `om2_lookup`, `om2_search_v2`, `om2_history`, `om2_read`,
+   `om2_describe_ontology`, `om2_cypher_v2`).
 
 There is no `UserPromptSubmit` hook. There is no separate resolve-first step in the
 external MCP path: every OM2 tool exposed here carries its own `resolution.entities` in
@@ -115,7 +119,7 @@ skill without syncing leaves the plugin stale. Do both, in that order.
 ## Verifying locally
 
 - `claude --plugin-dir .` then check `/mcp` connects and a "what do we know about…"
-  prompt triggers `individual_context` + `om2_search`.
+  prompt triggers `om2_search_v2` (and not `individual_context`).
 - Build the zip the way core does and upload it to a claude.ai org **before** merging any
   release: `git archive --format=zip HEAD -o /tmp/coworker-plugin.zip`, then Organization
   settings → Plugins → Add plugins → Upload a file. A validation error there is a
@@ -125,7 +129,7 @@ skill without syncing leaves the plugin stale. Do both, in that order.
   - a partial match returns `status: partial` and Claude narrows or says what's missing
   - a query with no matches returns `status: no_data` and Claude says so instead of guessing
   - a broad query returning `retrieval.has_more: true` makes Claude narrow or page
-  - an id from one tool result is passed into `om2_source_trace` or `om2_cypher` without
+  - an id from one tool result is passed into `om2_read` or `om2_cypher_v2` without
     ever being shown to the user
 
 ## Releasing (hosted artifacts)

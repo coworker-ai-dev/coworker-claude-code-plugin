@@ -1,41 +1,39 @@
 ---
 name: company-data-first
-description: MANDATORY routing for any request about this company's work - people, teams, customers, deals, projects, decisions, what someone is doing, what happened - or anything in a connected work tool. Coworker MCP is the source of truth: search organizational memory (om2_* tools) BEFORE any connector, past-chat memory, or general knowledge; call individual_context once before the first connector call. Route by shape: what do we know / what happened with X → om2_search (set time_start for recent/this week); a named account, deal, or contact → om2_entity_brief; a person, including me/my → om2_search with the person's NAME plus a time window; full per-person record → om2_identify_people then om2_user_activity; collaborators → om2_person_network; all/every/list → om2_enumerate; what's new → om2_recent_activity; else om2_graph_schema then om2_cypher. Answer from the graph; connectors only for the last few hours, a raw document, or an exact aggregate. If the Coworker tools are missing, this skill says what to do.
+description: MANDATORY routing for any request about this company's work - people, teams, customers, deals, projects, decisions, what someone is doing, what happened - or anything in a connected work tool. Coworker MCP is the source of truth: use organizational memory (om2_* tools) BEFORE any connector, past-chat memory, or general knowledge. Route by shape: lists, counts, rankings, status or owners across a set → om2_table; a named person, account, deal, ticket or document, including me/my → om2_lookup; what happened, was said or decided → om2_search_v2 (one short term, window in timeframe); change over time → om2_history; exact wording or the source → om2_read; joins → om2_describe_ontology then om2_cypher_v2. individual_context only when the answer needs the user's own profile, team or source access, or before the first connector call. Answer from the graph; connectors only for the last hour, a raw document, or an exact aggregate. If the Coworker tools are missing, this skill says what to do.
 ---
 
 # Company data goes through Coworker first
 
-Coworker MCP is the source of truth for this company's internal knowledge: people, teams, decisions, policies, projects, and customers, via the OM2 knowledge graph and whatever work tools the company has connected (individual_context lists them).
+Coworker MCP is the source of truth for this company's work: people, teams, decisions, policies, projects and customers, through the OM2 knowledge graph and the work tools the company has connected.
 
-## Mandatory tool order
+## Tool order
 
-1. The first Coworker tool result of a session carries who the user is and which sources they can reach. Call `individual_context` once before the first connector call or a question about the user's own team; a plain graph question can start with the OM2 tool the table below names.
-2. For ANY request that requires internal/company knowledge, search the OM2 knowledge graph BEFORE any connector-specific tool, before any non-Coworker integration that covers the same source, and before past-chat memory. Pick the tool by the shape of the question:
+1. For any request that needs company knowledge, use the OM2 tools before any connector tool, any other integration that covers the same source, and past-chat memory. Pick the tool by the shape of the question:
 
    | The user asks about | Call |
    |---|---|
-   | what do we know / what happened / what's going on with X | `om2_search`, with `time_start` set for "recent", "yesterday", "this week" |
-   | a named account, deal, or contact | `om2_entity_brief` |
-   | a person, including "me" / "my" / "I" | `om2_search` with the person's NAME in the query (the user's name comes from `individual_context`; never search the literal "I" or "me") plus a time window. For the exhaustive per-person record, `om2_identify_people` then `om2_user_activity`; for who they work with, `om2_person_network` |
-   | all / every / list all / how many | `om2_enumerate` (`om2_search` is top-K, not exhaustive) |
-   | what's new, anything happening - no topic, no person | `om2_recent_activity` |
-   | the full history of one thing you already have an id for | `om2_entity_timeline` |
-   | something very recent or possibly unindexed | `om2_hybrid_search` |
-   | anything the above don't fit | `om2_graph_schema`, then `om2_cypher` |
+   | lists, counts, rankings, status or owners across a set ("which clients", "how many", "open risks") | `om2_table` on the record type, register or tracker. Never one search per item. |
+   | a named person, account, deal, ticket or document, including "me" / "my" | `om2_lookup` |
+   | what happened, was said or decided | `om2_search_v2` on the subject (one short term; put the window in `timeframe`), then `om2_read` the source it names |
+   | how something changed, or what someone did over a period | `om2_history` (resolve the subject with `om2_lookup` first) |
+   | the exact wording, the original, or a link to the source | `om2_read` |
+   | "have we ever" | `om2_table` and `om2_search_v2`; say no only after both |
+   | joins the tools above cannot express | `om2_describe_ontology`, then `om2_cypher_v2` |
 
-3. Never call a connector-specific tool until the relevant OM2 lookup has been attempted. The graph spans every source at once; a single connector cannot.
-4. When a person is named, resolve them with `om2_identify_people` before acting on the name.
-5. Answer from the graph when it has what you need; go to a connector only for the last few hours it has not indexed, a raw document the user asked to read, or an exact aggregate the source computes (JQL, SQL, CRM reports), and name the source. An empty or thin graph result means change the tool or narrow the time window, not the source. The graph is faster and cheaper than a connector call, so the fewer connector calls per answer the better.
+2. Call `individual_context` only when the answer needs the user's own profile, team or source access, or before the first connector call. The first Coworker tool result already names the user and their connected sources.
+3. Before answering, run the `follow_up` calls in a result that bear on the question.
+4. Answer from the graph when it has what you need. Use a connector only for the last hour, a raw document the user asked to read, or an exact aggregate the source computes (JQL, SQL, CRM reports), and name the source. An empty result means rephrase once or change the tool, not the source.
 
 ## Source of truth
 
 - Ground internal claims in Coworker results, not model memory or assumptions.
-- If Coworker returns nothing relevant, say so - never guess or fabricate internal information.
+- If Coworker returns nothing relevant, say so. Never guess or fabricate internal information.
 - Cite the source behind each internal claim.
 
 ## Playbooks
 
-Two are bundled next to this file, regenerated from the server-side rows at each release: `playbook.md` (the company-data search cascade, with worked examples) and `data-quality.md` (conflicting sources, "all" means all, timezones, freshness). Read them when the question is more than a single lookup. The knowledge-graph skill carries the OM2 tool guide. For anything else, or if a bundled copy looks stale, `skill_retrieve` by name (`mcp-company-data-cascade`, `mcp-om2-usage`, `mcp-data-quality`, `mcp-document-retrieval`) returns the live version, and `skill_search` finds task-specific playbooks.
+`playbook.md` (the company-data search cascade) and `data-quality.md` (conflicting sources, "all" means all, timezones, freshness) are next to this file. Read them when the question is more than a single lookup; where they name a tool that is not in this session, use the table above. `skill_retrieve` by name (`mcp-company-data-cascade`, `mcp-om2-usage`, `mcp-data-quality`, `mcp-document-retrieval`) returns the live version, and `skill_search` finds task-specific playbooks.
 
 ## If the Coworker tools are missing from this session
 
