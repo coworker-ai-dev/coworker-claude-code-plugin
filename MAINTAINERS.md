@@ -55,16 +55,17 @@ channels. Because the surfaces differ, the channels deliberately overlap:
    their question shapes.
 2. **Tool descriptions + first-tool-result session context**: served by the Coworker MCP
    itself, so they reach every connected client, plugin or not. The server attaches a
-   short orientation block (who you are, the tool order, playbook names) to the first
-   tool result of each session.
+   short orientation block (who you are, your connected sources, any that need a
+   reconnect, the tool order, playbook names) to the first tool result of each session.
+   `check-connectors` reads this block; there is no separate identity tool on MCP.
 3. **MCP server instructions**: per-network, served at connect time. Delivered in Claude
    Code and Cowork; claude.ai web currently drops them (anthropics/claude-ai-mcp#93),
    which is why channels 1 and 2 exist. Claude Code truncates them at 2 KB, and tool
    descriptions at 2 KB each behind tool search.
 4. **`SessionStart` hook**: Claude Code only (`hooks/session-context.json`); a short
    pointer at session start: Coworker is the source of truth, follow the server
-   instructions, and call `individual_context` only when the answer needs the user's own
-   profile, team or access. It is paid on every question, so keep it short. It
+   instructions, and read the session context on the first Coworker tool result before
+   the first connector call. It is paid on every question, so keep it short. It
    deliberately does not repeat the routing map; the MCP server instructions carry the
    one canonical copy, and the skill descriptions and bodies carry it for surfaces that
    drop server instructions. The tool names follow the V2 set the default `/mcp` serves
@@ -119,7 +120,7 @@ skill without syncing leaves the plugin stale. Do both, in that order.
 ## Verifying locally
 
 - `claude --plugin-dir .` then check `/mcp` connects and a "what do we know about…"
-  prompt triggers `om2_search_v2` (and not `individual_context`).
+  prompt triggers `om2_search_v2`, and its first result carries the session context.
 - Build the zip the way core does and upload it to a claude.ai org **before** merging any
   release: `git archive --format=zip HEAD -o /tmp/coworker-plugin.zip`, then Organization
   settings → Plugins → Add plugins → Upload a file. A validation error there is a
