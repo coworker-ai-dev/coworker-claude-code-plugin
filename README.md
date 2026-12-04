@@ -37,14 +37,14 @@ One upload covers everyone on web and desktop.
    We have Coworker MCP connected as an organization — the source of truth for our
    company's knowledge (people, teams, decisions, policies, projects, customers) and every
    work tool we have connected to it (chat, tickets, code, CRM, docs, email, calendar,
-   support, data warehouses, and more; individual_context tells you which) plus the OM2
+   support, data warehouses, and more; the first tool result says which) plus the OM2
    knowledge graph.
 
    When a request depends on internal/company knowledge, use the Coworker tools instead
    of answering from general knowledge:
-   - Call individual_context once early to learn who the user is and what data they can access.
-   - Search the knowledge graph first (om2_search and the other om2_* tools, when available) before connector-specific search.
-   - Use om2_identify_people when people are named.
+   - Use the knowledge graph tools first (om2_table, om2_lookup, om2_search_v2, om2_history, om2_read) before connector-specific search.
+   - Use om2_lookup when people are named.
+   - Before the first connector call, read the session context on the first Coworker tool result (connected sources, and any that need a reconnect).
    Cite the source behind internal claims. If Coworker returns nothing relevant, say so
    rather than guessing.
    ```
