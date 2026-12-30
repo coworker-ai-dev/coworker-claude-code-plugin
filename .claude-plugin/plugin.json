@@ -1,13 +1,14 @@
 {
   "name": "coworker",
   "displayName": "Coworker",
-  "version": "0.3.11",
-  "description": "Make Coworker the front door for your company's knowledge in Claude - Slack, Jira, GitHub, HubSpot, Salesforce, Google, BigQuery/Snowflake, org memory, and the OM2 knowledge graph. Auto-loads who you are and routes company-knowledge questions through Coworker instead of guessing.",
+  "version": "0.3.12",
+  "description": "Answer company questions in Claude from your own data: Slack, Jira, GitHub, HubSpot, Salesforce, Google, BigQuery, Snowflake and organizational memory, through your Coworker account.",
   "author": {
     "name": "Coworker.ai",
     "url": "https://coworker.ai"
   },
   "homepage": "https://coworker.ai",
+  "privacyPolicyUrl": "https://coworker.ai/legal/privacy",
   "keywords": [
     "coworker",
     "company-knowledge",

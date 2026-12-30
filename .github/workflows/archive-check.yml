@@ -18,10 +18,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Archive contains only runtime files
         run: |
-          git archive --format=tar HEAD | tar -t | grep -v '/$' | sort > /tmp/archive.txt
-          bad=$(grep -Ev '^(\.claude-plugin/plugin\.json|\.mcp\.json|README\.md|hooks/.+|skills/.+)$' /tmp/archive.txt || true)
+          if git ls-files | grep -q "\.gitattributes$" && git grep -nE "export-(ignore|subst)" -- "*.gitattributes"; then
+            echo "::error::Claude's plugin validation refuses a repository with export-ignore or export-subst"
+            exit 1
+          fi
+          git archive --format=tar HEAD .claude-plugin/plugin.json .mcp.json README.md LICENSE hooks skills | tar -t | grep -v '/$' | sort > /tmp/archive.txt
+          bad=$(grep -Ev '^(\.claude-plugin/plugin\.json|\.mcp\.json|README\.md|LICENSE|hooks/.+|skills/.+)$' /tmp/archive.txt || true)
           if [ -n "$bad" ]; then
-            echo "::error::Files in the release archive that customers don't need (add them to .gitattributes export-ignore):"
+            echo "::error::Files in the release archive that customers don't need:"
             echo "$bad"
             exit 1
           fi

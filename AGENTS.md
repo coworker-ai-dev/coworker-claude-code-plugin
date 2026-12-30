@@ -35,17 +35,16 @@ first, then sync. Full recipe: "Bundled playbooks are generated" in MAINTAINERS.
 
 ## Releasing
 
-Most skill guidance ships live via `skill_retrieve`; only the three bundled
-playbooks above need a sync. Shell changes (`hooks/`, the skill roster,
-`.mcp.json`, `.claude-plugin/`, the bundled playbooks) need a version bump and
+Every change to what ships (`hooks/`, `skills/` and the bundled playbooks,
+`.mcp.json`, `.claude-plugin/`) needs a version bump and
 a rebuild in core. See "Releasing" in MAINTAINERS.md; the release-reminder workflow
 opens a `release-needed` issue when this applies.
 
 ## The release zip
 
-`git archive` of this repo IS the customer download. Only runtime files ship:
-`.claude-plugin/plugin.json`, `.mcp.json`, `README.md`, `hooks/`, `skills/`.
-Anything else you add must go in `.gitattributes` as `export-ignore`, and
+The customer download is a `git archive` of this repo limited to runtime files:
+`.claude-plugin/plugin.json`, `.mcp.json`, `README.md`, `LICENSE`, `hooks/`, `skills/`.
+Do not add `.gitattributes` export rules (Claude's plugin validation refuses them), and
 `README.md` must stay customer-facing only (maintainer docs go in
 `MAINTAINERS.md`). claude.ai rejects the whole plugin if any `SKILL.md`
 `description` is over 1024 characters. The `archive-check` workflow and core's

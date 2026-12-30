@@ -1,6 +1,6 @@
 ---
 name: who-is
-description: Resolve people mentioned by name, email, role, or team reference to their real identity within the company — role, team, manager, peers, and recent work. Use whenever the user names or clearly refers to a person or team ('ask Sarah', 'who owns X', 'loop in the platform team', 'what is Tom working on') — not only when the ask is explicitly about identity. A question that merely *contains* a name (e.g. 'what's Tom working on') still needs this — don't substitute conversation_search or past-chat recall for resolving who the person actually is and pulling their current state from live sources. Calls the Coworker MCP `om2_lookup` tool.
+description: Resolve people mentioned by name, email, role, or team reference to their real identity within the company - role, team, manager, peers, and recent work. Use when the user names or clearly refers to a person or team at the company ('ask Sarah', 'who owns X', 'loop in the platform team', 'what is Tom working on'), including when identity is only part of the question. Calls the Coworker MCP `om2_lookup` tool.
 ---
 
 # Who is this person

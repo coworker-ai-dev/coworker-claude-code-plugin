@@ -1,7 +1,7 @@
 # Reminds us to rebuild the hosted install artifacts when the plugin shell
-# changes. Skill *guidance* ships live via skill_retrieve rows and needs no
-# release; only shell changes (hooks, skill roster, .mcp.json, plugin.json)
-# make the zip + marketplace.json under core's public/plugin/ stale.
+# changes. Any change to what ships (hooks, skills, .mcp.json, plugin.json)
+# makes the hosted copy stale: the zip + marketplace.json under core's
+# public/plugin/ must be rebuilt.
 #
 # Deliberately reminder-only: no cross-repo credentials live in this repo.
 # The actual release is a human running core/frontend-main/scripts/

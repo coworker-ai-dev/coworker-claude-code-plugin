@@ -1,28 +1,30 @@
 # Maintainer notes
 
-This file is `export-ignore`d: it never ships in the release zip. Everything here is
+This file never ships in the release zip. Everything here is
 for people working on the plugin, not for the customers who install it. Customer-facing
 documentation lives in `README.md` and nowhere else.
 
 ## What ships in the zip
 
-`git archive` of `main` is the zip customers upload to their Claude org. It must contain
-only what a plugin needs to run:
+The zip customers upload to their Claude org is a `git archive` of `main`, limited to the
+files a plugin needs to run:
 
 ```
 .claude-plugin/plugin.json
 .mcp.json
 README.md
+LICENSE
 hooks/
 skills/
 ```
 
-Everything else (`AGENTS.md`, `CLAUDE.md`, this file, `.github/`, `scripts/`,
-`.claude-plugin/marketplace.json`) is listed in `.gitattributes` as `export-ignore`.
-When you add a new file that isn't one of the five above, add it there too. Two checks
-enforce this: the `archive-check` workflow on every PR, and
-`core/frontend-main/scripts/build-claude-plugin-zip.sh`, which refuses to build a zip
-containing anything else.
+The archive names those paths explicitly, in the `archive-check` workflow and in
+`core/frontend-main/scripts/build-claude-plugin-zip.sh`. Anything else you add to the repo
+stays out of the zip on its own; to ship a new top-level file, add it to both lists.
+`.claude-plugin/icon.png` is the directory listing icon and is repo only.
+
+Do not add a `.gitattributes` with `export-ignore` or `export-subst`: Claude's plugin
+validation refuses a repository that uses them.
 
 ## claude.ai plugin validation
 
@@ -31,19 +33,13 @@ claude.ai validates the zip on upload and rejects the whole plugin if any `SKILL
 only truncates.) `archive-check` fails PRs over the limit; the build script does too.
 Keep descriptions short and put the procedure in the skill body.
 
-## How updates ship (thin-skill architecture)
+## How updates ship
 
-The zip is deliberately a **stable shell**: skill bodies point at canonical playbooks
-maintained server-side as named skills (`mcp-company-data-cascade`, `mcp-om2-usage`,
-and whatever `skill_search` turns up for anything else) that Claude fetches live via
-`skill_retrieve`. Guidance changes ship by editing those rows; every install channel
-(claude.ai zip uploads, hosted marketplace, connectors) picks them up instantly, with
-no re-upload and no version bump.
-
-A new zip (and the release steps below) is only needed when the shell itself changes:
-hook wiring, the skill roster or their routing descriptions, `.mcp.json`, or the bundled
-playbooks. When that happens, claude.ai org admins re-upload the zip; hosted-marketplace
-installs update via `/plugin update`.
+Everything the skills tell Claude to follow is in this repo. Skills must not send Claude to
+fetch instructions at run time (for example with `skill_retrieve`): the Anthropic Software
+Directory Policy forbids it. So a guidance change needs a release (steps below): regenerate
+the bundled playbooks, bump the version, and merge. claude.ai org admins re-upload the zip;
+hosted-marketplace installs update via `/plugin update`.
 
 ## How steering works
 
@@ -51,7 +47,7 @@ Plugins can't edit Claude's global system prompt, so Coworker steers behavior th
 channels. Because the surfaces differ, the channels deliberately overlap:
 
 1. **Skill descriptions**: mounted on every surface that has the plugin, including
-   claude.ai web. `company-data-first` carries the mandatory tool order; the others claim
+   claude.ai web. `company-data-first` carries the tool order; the others describe
    their question shapes.
 2. **Tool descriptions + first-tool-result session context**: served by the Coworker MCP
    itself, so they reach every connected client, plugin or not. The server attaches a
@@ -63,9 +59,9 @@ channels. Because the surfaces differ, the channels deliberately overlap:
    which is why channels 1 and 2 exist. Claude Code truncates them at 2 KB, and tool
    descriptions at 2 KB each behind tool search.
 4. **`SessionStart` hook**: Claude Code only (`hooks/session-context.json`); a short
-   pointer at session start: Coworker is the source of truth, follow the server
-   instructions, and read the session context on the first Coworker tool result before
-   the first connector call. It is paid on every question, so keep it short. It
+   pointer at session start: what Coworker holds, which tools to start with, and that
+   the first Coworker tool result names the user and their connected sources. Keep the
+   wording descriptive, never "before any other tool". It is paid on every question, so keep it short. It
    deliberately does not repeat the routing map; the MCP server instructions carry the
    one canonical copy, and the skill descriptions and bodies carry it for surfaces that
    drop server instructions. The tool names follow the V2 set the default `/mcp` serves
@@ -82,6 +78,7 @@ available from this surface.
 ```
 .claude-plugin/
   plugin.json          # manifest (ships)
+  icon.png             # directory listing icon (repo only)
   marketplace.json     # single-plugin marketplace for `/plugin marketplace add <repo>` (repo only)
 .mcp.json              # remote HTTP MCP server (https://odin.coworker.ai/mcp, OAuth 2.1)
 hooks/
@@ -122,7 +119,7 @@ skill without syncing leaves the plugin stale. Do both, in that order.
 - `claude --plugin-dir .` then check `/mcp` connects and a "what do we know about…"
   prompt triggers `om2_search_v2`, and its first result carries the session context.
 - Build the zip the way core does and upload it to a claude.ai org **before** merging any
-  release: `git archive --format=zip HEAD -o /tmp/coworker-plugin.zip`, then Organization
+  release: `git archive --format=zip -o /tmp/coworker-plugin.zip HEAD .claude-plugin/plugin.json .mcp.json README.md LICENSE hooks skills`, then Organization
   settings → Plugins → Add plugins → Upload a file. A validation error there is a
   release blocker.
 - Post-deploy MCP smoke test against the live server:
