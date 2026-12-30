@@ -71,11 +71,30 @@ On first use, a browser opens to sign in and authorize access; the token is cach
 
 Cowork shares your claude.ai connectors. Install the plugin via Customize → Plugins (org-published, or from the marketplace above); Cowork prompts for the connector sign-in.
 
-## Privacy notes
+## What the plugin runs, sends and stores
 
 - The Coworker MCP only exposes tools for data sources you personally have access to.
-- In Claude Code, a `PreToolUse` hook adds one field, `client_session_id`, to each Coworker tool call: the opaque session UUID Claude Code already assigns the conversation. This lets Coworker keep one activity history per conversation. Nothing else is read or sent; if `python3` is missing the hook is a no-op and calls go through unchanged.
+- The plugin connects to one server, `https://odin.coworker.ai/mcp`. Claude sends it the arguments of each Coworker tool call, and Coworker handles them under its [privacy policy](https://coworker.ai/legal/privacy) and [terms](https://coworker.ai/legal/terms).
+- In Claude Code, a `SessionStart` hook prints the bundled `hooks/session-context.json`. It reads and sends nothing.
+- In Claude Code, a `PreToolUse` hook adds one field, `client_session_id`, to each Coworker tool call: the opaque session UUID Claude Code already assigns the conversation. This lets Coworker keep one activity history per conversation. Nothing else is read or sent; in auto mode, or if `python3` is missing, the hook is a no-op and calls go through unchanged.
+
+## Troubleshooting
+
+- **No Coworker tools in a chat:** open the chat's tools or connectors menu, turn on coworker and finish the sign-in. In Claude Code, run `/mcp` and authenticate `coworker`.
+- **A source is missing or asks you to reconnect:** connect it in Coworker at https://app.coworker.ai, then start a new chat.
+- **Two Coworker connectors:** remove the one that was added by hand and keep the one the plugin set up.
+- **Sign-in is refused:** ask your Coworker admin to turn on MCP access for your workspace.
 
 ## Support
 
-Questions or problems: reach your Coworker contact, or see https://coworker.ai.
+Questions or problems: reach your Coworker contact, or use https://coworker.ai/contact. Security reports: https://coworker.ai/security.
+
+## Try it
+
+- "Which of our deals changed stage this week, and why?"
+- "What did we decide about the pricing page, and where was it discussed?"
+- "Who should I ask about our Salesforce integration?"
+
+## License
+
+See [LICENSE](LICENSE).

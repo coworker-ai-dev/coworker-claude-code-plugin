@@ -33,7 +33,7 @@ Rephrase once or change the tool, not the source. The graph lags its sources by 
 
 ## Playbook
 
-`playbook.md` next to this file is a copy of the server-side `mcp-om2-usage` skill, with worked examples. Where it names a tool that is not in this session, use the map above. `skill_retrieve` with skill name `mcp-om2-usage` returns the live version.
+`playbook.md` next to this file has worked examples. Where it names a tool that is not in this session, use the map above.
 
 ## If OM2 tools are absent
 

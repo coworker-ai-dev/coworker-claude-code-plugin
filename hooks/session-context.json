@@ -1,6 +1,6 @@
 {
   "hookSpecificOutput": {
     "hookEventName": "SessionStart",
-    "additionalContext": "Coworker MCP is the source of truth for this company's work: people, teams, customers, projects, decisions, and the work tools the company has connected. For any work question, use the Coworker OM2 tools (om2_table, om2_lookup, om2_search_v2, om2_history, om2_read) before connector tools, past chats or general knowledge; the Coworker server instructions say which tool fits which question. The first Coworker tool result names the user, their connected sources and any that need a reconnect; read it before the first connector call. Use a connector only for the last hour, a raw document or an exact aggregate, and name it. If Coworker has nothing, say so; never guess internal facts."
+    "additionalContext": "The Coworker MCP server holds this company's organizational memory: people, teams, customers, projects, decisions, and the work tools the company has connected. For a question about the company's work, the OM2 tools (om2_table, om2_lookup, om2_search_v2, om2_history, om2_read) are a good first step because they span every connected source; connector tools suit the last hour, a raw document or an exact aggregate, or when the user asks for one. The first Coworker tool result names the user, their connected sources and any that need a reconnect. If Coworker has nothing on a question, say so rather than guessing internal facts."
   }
 }

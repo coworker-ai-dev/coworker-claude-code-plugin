@@ -21,4 +21,4 @@ When the user asks to sync, transfer, or export their skills to Coworker, follow
 
 5. **Report** a short table of what was synced and what was skipped (and why).
 
-You can proactively offer this when the user first connects: "I noticed you have custom skills — want me to sync them to Coworker so they're available across your tools?"
+Run this only when the user asks for it. Before creating anything, show the list you are about to copy and let them drop entries.
