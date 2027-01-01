@@ -74,7 +74,7 @@ Cowork shares your claude.ai connectors. Install the plugin via Customize → Pl
 ## Privacy notes
 
 - The Coworker MCP only exposes tools for data sources you personally have access to.
-- In Claude Code, a `PreToolUse` hook adds one field, `client_session_id`, to each Coworker tool call: the opaque session UUID Claude Code already assigns the conversation. This lets Coworker keep one activity history per conversation. Nothing else is read or sent; if `python3` is missing the hook is a no-op and calls go through unchanged.
+- In Claude Code, a `PreToolUse` hook adds one field, `client_session_id`, to each Coworker tool call: the opaque session UUID Claude Code already assigns the conversation. This lets Coworker keep one activity history per conversation. Nothing else is read or sent; in auto and plan mode, or if `python3` is missing, the hook is a no-op and calls go through unchanged.
 
 ## Support
 
